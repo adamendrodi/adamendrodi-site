@@ -1,0 +1,19 @@
+---
+// Layout for the blog pages: plain header, content, footer.
+import Base from './Base.astro';
+const props = Astro.props;
+---
+<Base {...props} bodyClass="page">
+  <header>
+    <div class="wrap">
+      <a class="mark" href="/"><img src="/logo.png" width="30" height="49" alt="Adam Endrődi, home"></a>
+      <nav aria-label="Sections">
+        <a href="/#about">About</a><a href="/#credits">Credits</a><a href="/blog/">Journal</a><a href="/#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section><div class="wrap"><slot /></div></section>
+  </main>
+  <footer><div class="wrap"><span>© {new Date().getFullYear()} Adam Endrődi</span><a href="/rss.xml">RSS</a></div></footer>
+</Base>

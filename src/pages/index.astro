@@ -1,0 +1,388 @@
+---
+import Base from '../layouts/Base.astro';
+import { getCollection } from 'astro:content';
+const posts = (await getCollection('blog', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 3);
+const fmt = (d) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Base title="Adam Endrődi, film lighting and DMX technician" description="Adam Endrődi is a rigging electrician and DMX technician in film lighting, with a background in VFX and 3D scanning. Credits include 3 Body Problem and Dune: Part Two.">
+<div id="paint" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<header>
+  <div class="wrap">
+    <a class="mark" href="#top"><img src="/logo.png" width="30" height="49" alt="Adam Endrődi"></a>
+    <nav aria-label="Sections">
+      <a href="#about">About</a><a href="#credits">Credits</a>{posts.length > 0 && <a href="#journal">Journal</a>}<a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+<div class="hero" id="hero">
+  <div class="photo" id="photo" role="img" aria-label="Photograph: a woman in an ornate gold headdress looks over the top of a colour chart"><div class="base"></div><canvas id="cloud" aria-hidden="true"></canvas><div class="laser"></div><div id="dip"></div></div>
+  <canvas id="dust" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="namebox">
+        <h1 class="name" id="name">Adam<br>Endrődi</h1>
+    </div>
+    <div class="left">
+      <p class="role">Film lighting and DMX technician with a background in visual effects and 3D scanning.</p>
+    </div>
+  </div>
+</div>
+
+<section id="about">
+  <div class="wrap two">
+    <h2 class="h">About</h2>
+    <div>
+      <p class="lede">Today I work on set as a rigging electrician and DMX technician. With the team, I build power distribution for pre-rig, hang and cable lighting plots across studio structures, and fix faults before main unit arrives.</p>
+      <p>For five years I worked in visual effects as a 3D artist and compositor, most recently processing digital scans of streets, sets and props at Clear Angle Studios.</p>
+      <p>Knowing both sides helps. I know what the VFX team needs from the light on the day, and what a lighting crew can actually deliver.</p>
+      <ul class="facts">
+        <li><b>2025 to now</b><span>Rigging electrician and DMX technician</span></li>
+        <li><b>2021 to 2025</b><span>3D artist, Rafilm and Clear Angle Studios</span></li>
+        <li><b>Member</b><span>Visual Effects Society</span></li>
+        <li><b>Languages</b><span>Hungarian, English</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section id="credits">
+  <div class="wrap">
+    <h2 class="h">Selected credits</h2>
+    <ul class="cards">
+      <li class="card"><img class="still" src="/poster-tbp.jpg" width="600" height="900" loading="lazy" alt="3 Body Problem poster"><span class="t">3 Body Problem</span><span class="n">Lighting, seasons 2 and 3, Netflix</span></li>
+      <li class="card"><img class="still" src="/poster-ngu.jpg" width="600" height="900" loading="lazy" alt="Never Give Up! poster"><span class="t">Never Give Up!</span><span class="n">Lighting</span></li>
+      <li class="card"><img class="still" src="/poster-cap.jpg" width="600" height="900" loading="lazy" alt="Captain America: Brave New World poster"><span class="t">Captain America: Brave New World</span><span class="n">VFX artist</span></li>
+      <li class="card"><img class="still" src="/poster-dune.jpg" width="600" height="900" loading="lazy" alt="Dune: Part Two poster"><span class="t">Dune: Part Two</span><span class="n">VFX artist</span></li>
+    </ul>
+    <p class="more"><a href="https://www.imdb.com/name/nm13451398/">See every credit on IMDb</a></p>
+  </div>
+</section>
+
+{posts.length > 0 && (
+<section id="journal">
+  <div class="wrap">
+    <h2 class="h">Journal</h2>
+    <ul class="posts">
+      {posts.map((p) => (
+        <li><div><a href={`/blog/${p.id}/`}>{p.data.title}</a><p>{p.data.description}</p></div><small>{fmt(p.data.date)}</small></li>
+      ))}
+    </ul>
+    <p class="more"><a href="/blog/">All posts</a></p>
+  </div>
+</section>
+)}
+
+<section id="contact">
+  <div class="wrap">
+    <h2 class="h">Contact</h2>
+    <a class="mail" href="mailto:adam@adamendrodi.com">adam@adamendrodi.com</a>
+    <ul class="links">
+      <li><a href="https://www.linkedin.com/in/adamendrodi/">LinkedIn</a></li>
+      <li><a href="https://www.instagram.com/adamendrodi/">Instagram</a></li>
+      <li><a href="https://www.youtube.com/@adamendrodi8581">YouTube</a></li>
+      <li><a href="https://www.imdb.com/name/nm13451398/">IMDb</a></li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer><div class="wrap"><span>© {new Date().getFullYear()} Adam Endrődi</span><a href="/rss.xml">RSS</a></div></footer>
+
+<script is:inline>
+(function(){
+  var root=document.documentElement, hero=document.getElementById('hero'), photo=document.getElementById('photo');
+  var cv=document.getElementById('dust'), ctx=cv.getContext('2d');
+  var fxc=document.getElementById('fx'), fx=fxc.getContext('2d');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var ACC=[255,190,120], GW=360, GH=240;
+  // the photograph first appears as a 3D scan (intro), then settles into the picture (beauty)
+  var G={ready:false,mode:'beauty',scan:1.2,depth:0,raw:0,a:0,orbit:0,n:0,tStart:0};
+  var M={x:0,y:0,has:false,mouse:false};
+
+  function cover(r){var dw=Math.max(r.width,r.height*1.5),dh=dw/1.5;return {ox:(r.width-dw)*.52,oy:(r.height-dh)*.5,dw:dw,dh:dh};}
+
+  // ---- point cloud built from the photograph ----
+  var gc=document.getElementById('cloud'), gl=null, U={};
+  var VS='attribute vec2 a_uv;attribute vec3 a_col;attribute float a_rnd;'+
+   'uniform vec2 u_res,u_off,u_size,u_rot;uniform float u_scan,u_depth,u_ps,u_raw,u_dpr;uniform vec3 u_lc;'+
+   'varying vec3 v_col;varying float v_a;'+
+   'void main(){vec2 p=u_off+a_uv*u_size;float sx=p.x/u_res.x;float s=clamp((u_scan-sx)/.12,0.,1.);'+
+   'float lum=dot(a_col,vec3(.299,.587,.114));'+
+   'vec3 q=vec3((p.x-u_res.x*.5)/(u_res.y*.5),-(p.y-u_res.y*.5)/(u_res.y*.5),0.);'+
+   'q.z=(lum-.45)*.55*u_depth+(1.-s)*(a_rnd-.5)*.9;'+
+   'float cy=cos(u_rot.x),sy=sin(u_rot.x),cx=cos(u_rot.y),sp=sin(u_rot.y);'+
+   'q=vec3(q.x*cy+q.z*sy,q.y,-q.x*sy+q.z*cy);q=vec3(q.x,q.y*cx-q.z*sp,q.y*sp+q.z*cx);'+
+   'float pr=2.4/(2.4-q.z);gl_Position=vec4(q.x*pr*u_res.y/u_res.x,q.y*pr,-q.z*.3,1.);gl_PointSize=u_ps*pr*u_dpr;'+
+   'vec3 c=mix(a_col,u_lc*lum*1.25,u_raw);c+=u_lc*(1.-s)*.9;v_col=c;v_a=step(sx,u_scan);}';
+  var FS='precision mediump float;varying vec3 v_col;varying float v_a;void main(){if(v_a<.5)discard;gl_FragColor=vec4(v_col,1.);}';
+  function initCloud(img){
+    try{
+      var tc=document.createElement('canvas');tc.width=GW;tc.height=GH;var t2=tc.getContext('2d');
+      t2.drawImage(img,0,0,GW,GH);var px=t2.getImageData(0,0,GW,GH).data;
+      gl=gc.getContext('webgl',{antialias:false,alpha:true,premultipliedAlpha:false});if(!gl)return;
+      function sh(t,src){var s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s;}
+      var pg=gl.createProgram();gl.attachShader(pg,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pg,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pg);
+      if(!gl.getProgramParameter(pg,gl.LINK_STATUS))throw new Error('link');gl.useProgram(pg);
+      var n=GW*GH,buf=new Float32Array(n*6),k=0;
+      for(var y=0;y<GH;y++)for(var x=0;x<GW;x++){var i=(y*GW+x)*4;
+        buf[k++]=(x+.5)/GW;buf[k++]=(y+.5)/GH;buf[k++]=px[i]/255;buf[k++]=px[i+1]/255;buf[k++]=px[i+2]/255;buf[k++]=Math.random();}
+      gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,buf,gl.STATIC_DRAW);
+      [['a_uv',2,0],['a_col',3,8],['a_rnd',1,20]].forEach(function(a){var l=gl.getAttribLocation(pg,a[0]);gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,a[1],gl.FLOAT,false,24,a[2]);});
+      ['res','off','size','rot','scan','depth','ps','raw','dpr','lc'].forEach(function(u){U[u]=gl.getUniformLocation(pg,'u_'+u);});
+      gl.enable(gl.DEPTH_TEST);gl.clearColor(0,0,0,0);
+      G.n=n;G.ready=true;G.tStart=performance.now();
+      if(!reduce){G.mode='intro';G.scan=0;G.depth=1;G.raw=1;G.a=1;}
+    }catch(e){gl=null;G.ready=false;}
+  }
+  function drawCloud(now,pr){
+    var d=Math.min(2,devicePixelRatio||1),w=Math.round(pr.width*d),h=Math.round(pr.height*d);
+    if(gc.width!==w||gc.height!==h){gc.width=w;gc.height=h;}
+    gl.viewport(0,0,w,h);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+    var c=cover(pr);
+    gl.uniform2f(U.res,pr.width,pr.height);gl.uniform2f(U.off,c.ox,c.oy);gl.uniform2f(U.size,c.dw,c.dh);
+    gl.uniform2f(U.rot,G.orbit*.34*Math.sin((now-G.tStart)/900),G.orbit*.1*Math.cos((now-G.tStart)/1300));
+    gl.uniform1f(U.scan,G.scan);gl.uniform1f(U.depth,G.depth);gl.uniform1f(U.raw,G.raw);
+    gl.uniform1f(U.ps,c.dw/GW*(1.4-.5*G.orbit));gl.uniform1f(U.dpr,d);
+    gl.uniform3f(U.lc,ACC[0]/255,ACC[1]/255,ACC[2]/255);
+    gl.drawArrays(gl.POINTS,0,G.n);
+  }
+  function to(v,t,r){return v+(t-v)*r;}
+  function stepCloud(now){
+    var tt=(now-G.tStart)/1000,intro=G.mode==='intro';
+    if(intro){var u=Math.max(0,Math.min(1,(tt-.5)/1.9));G.scan=(u*u*(3-2*u))*1.2;if(tt>4)G.mode='beauty';}
+    G.depth=to(G.depth,intro?1:0,.05);G.raw=to(G.raw,intro&&tt<2.5?1:0,.05);G.orbit=0;
+    if(!intro){if(G.depth<.04)G.a=to(G.a,0,.08);if(G.a<.01)G.a=0;}
+    var st=root.style;st.setProperty('--pa',(1-G.a).toFixed(3));st.setProperty('--ca',G.a.toFixed(3));
+    st.setProperty('--scan',Math.min(1,G.scan).toFixed(4));st.setProperty('--laser',(G.scan>.005&&G.scan<1)?1:0);
+  }
+  var im=new Image();im.onload=function(){initCloud(im);};im.src='/hero.jpg';
+
+  // ---- wet paint. Only the chart patches hold paint; a bristle brush carries it anywhere on the page ----
+  var PATCH=[[.1379,.7365,.2422,.8946],[.2581,.7408,.3643,.9008],[.3804,.7460,.4885,.9070],[.5049,.7518,.6140,.9136],[.6306,.7573,.7402,.9195],[.7566,.7635,.8652,.9250],
+             [.1335,.9191,.2380,1],[.2537,.9261,.3604,1],[.3767,.9334,.4854,1],[.5020,.9396,.6123,1],[.6284,.9458,.7390,1],[.7554,.9510,.8645,1]];
+  var PCOL=[[186,136,111],[244,220,186],[107,174,191],[140,146,84],[171,187,202],[134,211,203],[255,187,77],[111,161,194],[243,150,160],[142,69,122],[219,203,90],[251,181,25]];
+  var layer=document.getElementById('paint'), foot=document.querySelector('footer');
+  var TH=1024, tiles={}, PW=0, DH=0, pd=1, CELL=5, gcols=0, grows=0, grid=null;
+  var rects=[], drips=[], fly=[], dips=0, spillT=-1, auto=null, tick=0;
+  var log=[], rew=null, lastAct=performance.now(), IDLE=7000, stage=1, sched=[];   // stage = how many times the visitor has been at the top of the page   // every mark is logged so it can be taken back in reverse order
+  var NB=64, B={has:false,x:0,y:0,px:0,py:1,t:0,inChart:false,outT:-1e9,br:[]};
+  (function(){
+    for(var i=0;i<NB;i++){var u=(i/(NB-1))*2-1+(Math.random()-.5)*.05,kind=i%5===1?1:(i%5===3?2:0),edge=Math.abs(u)>.78;
+      B.br.push({u:u,v:(Math.random()-.5)*(edge?1.5:.7),kind:kind,
+        w:kind?.5+Math.random()*.6:1.7+Math.random()*2.2,
+        shade:kind===1?1.2+Math.random()*.25:(kind===2?.6+Math.random()*.2:.9+Math.random()*.2),
+        dry:(.0005+Math.random()*.0011)*(edge?2.6:1),cap:edge?.55+Math.random()*.3:1,c:[0,0,0],load:0,x:0,y:0,on:false});}
+    B.br.sort(function(a,b){return (a.kind?1:0)-(b.kind?1:0);});   // body bristles first, fine hairs on top
+  })();
+  function sizePaint(){
+    var w=root.clientWidth,h=Math.ceil(foot.getBoundingClientRect().bottom+(window.pageYOffset||0));
+    if(Math.abs(h-DH)>1){DH=h;layer.style.height=h+'px';}
+    if(w!==PW){PW=w;pd=Math.max(1,Math.min(devicePixelRatio||1,2,1800/w));layer.textContent='';tiles={};drips=[];fly=[];grid=null;}
+    var c=Math.ceil(w/CELL),r=Math.ceil(h/CELL);
+    if(!grid||c!==gcols||r>grows){var g=new Uint8Array(c*(r+300)*4);if(grid&&c===gcols)g.set(grid);grid=g;gcols=c;grows=r+300;}
+  }
+  function tile(i){
+    var t=tiles[i];if(t)return t;
+    var c=document.createElement('canvas');c.width=Math.round(PW*pd);c.height=Math.round(TH*pd);c.style.top=(i*TH)+'px';c.style.height=TH+'px';
+    layer.appendChild(c);t=c.getContext('2d');t.setTransform(pd,0,0,pd,0,-i*TH*pd);t.lineCap='round';tiles[i]=t;return t;
+  }
+  function each(y0,y1,fn){var a=Math.max(0,Math.floor(y0/TH)),b=Math.floor(y1/TH);for(var i=a;i<=b;i++)fn(tile(i));}
+  function seg(x0,y0,x1,y1,style,w,quiet){
+    if(!quiet&&log.length<450000)log.push([0,x0,y0,x1,y1,w]);
+    var a=Math.max(0,Math.floor((Math.min(y0,y1)-w)/TH)),b=Math.floor((Math.max(y0,y1)+w)/TH);
+    for(var i=a;i<=b;i++){var t=tile(i);t.strokeStyle=style;t.lineWidth=w;t.beginPath();t.moveTo(x0,y0);t.lineTo(x1,y1);t.stroke();}
+  }
+  function dot(x,y,r,style){log.push([1,x,y,r]);each(y-r,y+r,function(t){t.fillStyle=style;t.beginPath();t.arc(x,y,r,0,6.283);t.fill();});}
+  function gi(x,y){var cx=x/CELL|0,cy=y/CELL|0;if(!grid||cx<0||cy<0||cx>=gcols||cy>=grows)return -1;return (cy*gcols+cx)*4;}
+  function put(x,y,c,a){var i=gi(x,y);if(i>=0){grid[i]=c[0];grid[i+1]=c[1];grid[i+2]=c[2];grid[i+3]=a;}}
+  function css(c,k,a){return 'rgba('+Math.min(255,c[0]*k|0)+','+Math.min(255,c[1]*k|0)+','+Math.min(255,c[2]*k|0)+','+a+')';}
+  function layout(){
+    var pr=photo.getBoundingClientRect(),ox=pr.left+(window.pageXOffset||0),oy=pr.top+(window.pageYOffset||0);
+    rects=PATCH.map(function(p){return [ox+p[0]*pr.width,oy+p[1]*pr.height,ox+p[2]*pr.width,oy+p[3]*pr.height];});
+  }
+  function patchAt(x,y){for(var i=0;i<rects.length;i++){var r=rects[i];if(x>r[0]&&x<r[2]&&y>r[1]&&y<r[3])return i;}return -1;}
+  function addDrip(x,y,c,r,vol){if(drips.length<280)drips.push({x:x,y:y,v:.05,vt:.5+Math.random()*1.1+r*.3,r:r,vol:vol,c:c.slice(),k:.94+Math.random()*.1,w:Math.random()*6.28});}
+  function splat(x,y,c,r,ang){
+    each(y-r*5,y+r*5,function(t){t.fillStyle=css(c,1,1);t.save();t.translate(x,y);t.rotate(ang);
+      t.beginPath();t.ellipse(0,0,r*1.45,r,0,0,6.283);t.fill();
+      var n=3+(Math.random()*5|0);for(var i=0;i<n;i++){var d=r*(1.4+Math.random()*2.6),a=(Math.random()-.5)*1.4+(Math.random()<.75?0:3.14),q=r*(.1+Math.random()*.32);
+        t.beginPath();t.arc(Math.cos(a)*d,Math.sin(a)*d*.75,q,0,6.283);t.fill();}
+      t.fillStyle='rgba(255,255,255,.28)';t.beginPath();t.ellipse(-r*.3,-r*.3,r*.3,r*.18,-.5,0,6.283);t.fill();t.restore();});
+    log.push([1,x,y,r*4.8]);put(x,y,c,255);
+    if(r>2.8&&Math.random()<.55)addDrip(x,y+r*.4,c,r*.5,40+Math.random()*160);
+  }
+  function stroke(x1,y1){
+    if(!B.has){B.has=true;B.x=x1;B.y=y1;B.br.forEach(function(b){b.on=false;});return;}
+    var dx=x1-B.x,dy=y1-B.y,dist=Math.hypot(dx,dy);if(dist<1.2)return;
+    var ux=dx/dist,uy=dy/dist,nx=-uy,ny=ux;
+    if(nx*B.px+ny*B.py<0){nx=-nx;ny=-ny;}                       // keep the bristle order when the stroke turns
+    var R=Math.max(15,Math.min(30,PW/46))*(1-Math.min(.25,dist/320));
+    var steps=Math.ceil(dist/4),sl=dist/steps,loadSum=0,anyIn=false,hit=-1;
+    for(var s=1;s<=steps;s++){
+      var t=s/steps,cx=B.x+dx*t,cy=B.y+dy*t,f=Math.min(1,.25+s*.12);
+      var qx=B.px+(nx-B.px)*f,qy=B.py+(ny-B.py)*f,ql=Math.hypot(qx,qy)||1;qx/=ql;qy/=ql;
+      for(var i=0;i<NB;i++){var b=B.br[i],x=cx+qx*b.u*R+ux*b.v*R*.5,y=cy+qy*b.u*R+uy*b.v*R*.5;
+        var p=patchAt(x,y);
+        if(p>=0){var pc=PCOL[p];b.c[0]+=(pc[0]-b.c[0])*.5;b.c[1]+=(pc[1]-b.c[1])*.5;b.c[2]+=(pc[2]-b.c[2])*.5;b.load=b.cap*(stage>=4?1:.62);anyIn=true;if(hit<0)hit=p;}
+        else{var g=gi(x,y);
+          if(g>=0&&grid[g+3]>50){var a=grid[g+3]/255,m=b.load>.05?.2:1;   // brushing through wet paint picks it up and mixes it
+            b.c[0]+=(grid[g]-b.c[0])*m;b.c[1]+=(grid[g+1]-b.c[1])*m;b.c[2]+=(grid[g+2]-b.c[2])*m;b.load=Math.max(b.load,.55*a*b.cap);}
+          if(b.on&&b.load>.03){
+            if(b.load>.28||Math.random()<b.load*3.5){             // a drying brush skips and leaves gaps
+              seg(b.x,b.y,x,y,css(b.c,b.shade,((b.kind?Math.min(.8,.25+b.load):Math.min(1,.4+b.load))*(stage>=4?1:.6)).toFixed(2)),b.w*(.55+.6*b.load));
+              if(g>=0)put(x,y,b.c,b.load*255|0);}
+            if(!b.kind&&b.load>.66&&Math.random()<.0005*sl)addDrip(x,y,b.c,1+Math.random()*2.2,40+Math.random()*220*b.load);
+            b.load=Math.max(0,b.load-sl*b.dry);
+          }}
+        b.x=x;b.y=y;b.on=true;loadSum+=b.load;
+      }
+      var avg=loadSum/(NB*s);
+      if(dist>9&&avg>.25&&Math.random()<.34){                     // fine spatter thrown off the edges of the stroke
+        var b3=B.br[Math.random()*NB|0],side=Math.random()<.5?-1:1,off=(1.05+Math.random()*Math.random()*1.5)*R*side,al=(Math.random()-.3)*R*1.6;
+        dot(cx+qx*off+ux*al,cy+qy*off+uy*al,.5+Math.random()*Math.random()*2.6,css(b3.c,1,1));}
+      if(avg>.55&&!reduce&&Math.random()<.006&&fly.length<70){     // a loaded brush lets a drop fall now and then
+        var b4=B.br[Math.random()*NB|0];fly.push({x:b4.x,y:b4.y,vx:(Math.random()-.5)*1.6,vy:1+Math.random()*2,life:10+Math.random()*16|0,r:2+Math.random()*3.4,c:b4.c.slice()});}
+    }
+    B.px=nx;B.py=ny;B.x=x1;B.y=y1;
+    if(dist>24&&loadSum/(NB*steps)>.3&&!reduce&&fly.length<70){    // a fast, loaded stroke throws paint
+      var n=1+(Math.random()*3|0);for(var k=0;k<n;k++){var b2=B.br[Math.random()*NB|0];
+        fly.push({x:b2.x,y:b2.y,vx:ux*dist*(.2+Math.random()*.32)+(Math.random()-.5)*6,vy:uy*dist*(.2+Math.random()*.32)+(Math.random()-.5)*6-1.5,life:6+Math.random()*13|0,r:1.5+Math.random()*4,c:b2.c.slice()});}
+    }
+    var now=performance.now();
+  }
+  function pour(i,n){ // runs start from one patch
+    var r=rects[i];if(!r)return;
+    var full=stage>=4,sc=Math.max(.55,Math.min(1,PW/1400))*(full?1:.6);
+    for(var k=0;k<n;k++){var heavy=Math.random()<.12,rad=(heavy?4+Math.random()*4.5:1.3+Math.random()*2.6)*sc;
+      addDrip(r[0]+5+Math.random()*(r[2]-r[0]-10),r[3]-Math.random()*(r[3]-r[1])*.4,PCOL[i],rad,(heavy?500+Math.random()*2400:60+Math.random()*Math.random()*800)*(full?1:.5));}
+  }
+  // third time at the top: three patches start to run, slowly, one after another
+  function trickle(){
+    layout();var ids=[0,1,2,3,4,5,6,7,8,9,10,11].sort(function(){return Math.random()-.5;}).slice(0,3),t=0;
+    ids.forEach(function(i){var r=rects[i],sc=Math.max(.55,Math.min(1,PW/1400)),x=r[0]+6+Math.random()*(r[2]-r[0]-12),rad=(3+Math.random()*4)*sc*.6;
+      sched.push({t:t,f:function(){dot(x,r[3]+rad*.25,rad,css(PCOL[i],1,1));put(x,r[3]+rad*.3,PCOL[i],255);}});
+      for(var k=0;k<2;k++)sched.push({t:t+12+k*(40+Math.random()*50|0),f:pour.bind(null,i,1)});
+      t+=50+(Math.random()*60|0);});
+  }
+  function stepSched(){for(var i=sched.length-1;i>=0;i--)if(--sched[i].t<=0){var s=sched[i];sched.splice(i,1);layout();s.f();}}
+  function stepSpill(){ // fourth time at the top: every patch lets go, a few runs at first, then more, then it tails off
+    stepSched();
+    if(spillT<0)return;spillT++;layout();
+    if(spillT===1||spillT===50||spillT===120){rects.forEach(function(r,i){if(Math.random()<.6){ // paint swells out under the patch edges
+      var n=1+(Math.random()*3|0);for(var k=0;k<n;k++){var x=r[0]+6+Math.random()*(r[2]-r[0]-12),rad=(3+Math.random()*7)*Math.max(.55,Math.min(1,PW/1400));
+        dot(x,r[3]+rad*.25,rad,css(PCOL[i],1,1));put(x,r[3]+rad*.3,PCOL[i],255);
+        for(var j=0;j<3;j++)dot(x+(Math.random()-.5)*rad*5,r[3]+rad+Math.random()*rad*3.5,.6+Math.random()*1.8,css(PCOL[i],1,1));}}});}
+    var rate=spillT<70?spillT/70*.24:(spillT<460?.24*(1-(spillT-70)/390)+.03:0);
+    if(Math.random()<rate)pour(Math.random()*rects.length|0,1);
+    if(spillT>460)spillT=-1;
+  }
+  function stepPaint(){
+    stepSpill();
+    for(var i=drips.length-1;i>=0;i--){var d=drips[i];
+      d.v+=(d.vt*(.3+.7*Math.min(1,d.vol/140))-d.v)*.04;var ny=d.y+d.v,g=gi(d.x,ny);
+      if(g>=0&&grid[g+3]>0){d.c[0]+=(grid[g]-d.c[0])*.03;d.c[1]+=(grid[g+1]-d.c[1])*.03;d.c[2]+=(grid[g+2]-d.c[2])*.03;}   // runs take on the paint they cross
+      d.x+=Math.sin(ny*.04+d.w)*.09;d.vol-=d.v;
+      var r=d.r*(.5+.3*Math.min(1,d.vol/90)+.08*Math.sin(ny*.021+d.w));
+      seg(d.x,d.y,d.x,ny,css(d.c,d.k,1),r*2);
+      if(r>1.3)seg(d.x-r*.42,d.y-r-2,d.x-r*.42,ny-r*.4,'rgba(255,255,255,.2)',Math.max(.5,r*.3),true);     // wet highlight along the run
+      d.y=ny;if(g>=0)put(d.x,ny,d.c,255);
+      if(d.vol<=0||d.y>DH+8){ // the run ends in a hanging bead
+        if(d.y<DH){var bx=d.x,by=d.y,br=d.r*.9,col=css(d.c,d.k,1);log.push([1,bx,by+br*.35,br*1.75]);
+          each(by-br*3,by+br*3,function(t){t.fillStyle=col;t.beginPath();t.ellipse(bx,by+br*.35,br*1.2,br*1.65,0,0,6.283);t.fill();
+            t.fillStyle='rgba(255,255,255,.42)';t.beginPath();t.ellipse(bx-br*.4,by-br*.1,br*.28,br*.5,.4,0,6.283);t.fill();});}
+        drips.splice(i,1);}
+    }
+    for(i=fly.length-1;i>=0;i--){var q=fly[i];q.vy+=.5;q.x+=q.vx;q.y+=q.vy;
+      if(--q.life<=0){splat(q.x,q.y,q.c,q.r,Math.atan2(q.vy,q.vx));fly.splice(i,1);}}
+  }
+  // after seven still seconds the paint runs backwards: last mark first, until it is all back in the chart
+  function startRewind(){
+    spillT=-1;sched=[];drips=[];fly=[];B.has=false;
+    if(reduce||!log.length){endRewind();return;}
+    for(var k in tiles){tiles[k].globalCompositeOperation='destination-out';tiles[k].strokeStyle='#000';tiles[k].fillStyle='#000';}
+    rew={total:log.length,n:Math.max(110,Math.min(260,log.length/350))};
+  }
+  function endRewind(){
+    layer.textContent='';tiles={};log=[];rew=null;if(grid)grid.fill(0);
+    if(stage>=4){stage=1;away=false;hero.classList.remove('wet');}
+    B.br.forEach(function(b){b.load=0;b.on=false;});lastAct=performance.now();
+  }
+  function stepRewind(){
+    var done=1-log.length/rew.total,cnt=Math.ceil(rew.total/rew.n*(.25+1.6*done));
+    while(cnt-->0&&log.length){var o=log.pop();
+      if(o[0]===0){var w=o[5]+1.6,a=Math.max(0,Math.floor((Math.min(o[2],o[4])-w)/TH)),b=Math.floor((Math.max(o[2],o[4])+w)/TH);
+        for(var i=a;i<=b;i++){var t=tiles[i];if(!t)continue;t.lineWidth=w;t.beginPath();t.moveTo(o[1],o[2]);t.lineTo(o[3],o[4]);t.stroke();}}
+      else{var r=o[3]+1.2,a2=Math.max(0,Math.floor((o[2]-r)/TH)),b2=Math.floor((o[2]+r)/TH);
+        for(var j=a2;j<=b2;j++){var t2=tiles[j];if(!t2)continue;t2.beginPath();t2.arc(o[1],o[2],r,0,6.283);t2.fill();}}
+    }
+    if(!log.length)endRewind();
+  }
+  function canPaint(){return stage>=2&&!rew&&!(G.ready&&(G.mode!=='beauty'||G.a>.5));}
+  function paintTo(x,y){ // page coordinates
+    if(!canPaint()||!grid)return;
+    var now=performance.now();if(now-B.t>170)B.has=false;B.t=now;lastAct=now;
+    layout();stroke(x,y);
+  }
+  var touchId=null, dip=document.getElementById('dip'), away=false;
+  dip.addEventListener('pointerdown',function(e){if(e.pointerType==='mouse')return;touchId=e.pointerId;B.has=false;
+    try{dip.setPointerCapture(e.pointerId);}catch(x){}paintTo(e.pageX,e.pageY);e.preventDefault();});
+  addEventListener('pointermove',function(e){
+    M.x=e.clientX;M.y=e.clientY;M.has=true;M.mouse=e.pointerType==='mouse';lastAct=performance.now();
+    if(M.mouse||e.pointerId===touchId){
+      var ev=e.getCoalescedEvents?e.getCoalescedEvents():null;
+      if(ev&&ev.length>1){for(var i=0;i<ev.length;i++)paintTo(ev[i].pageX,ev[i].pageY);}else paintTo(e.pageX,e.pageY);}
+  },{passive:true});
+  function arrive(){ // back at the top: 2nd time the paint is wet, 3rd time three colours run, 4th time and after all of them
+    stage++;hero.classList.toggle('wet',stage>=2);
+    if(reduce||rew||!grid)return;
+    if(stage===3)trickle();else if(stage>=4){spillT=0;}
+  }
+  function lift(e){if(e.pointerId===touchId){touchId=null;B.has=false;}}
+  addEventListener('pointerup',lift);addEventListener('pointercancel',lift);
+  addEventListener('scroll',function(){
+    var y=window.pageYOffset||0,x=window.pageXOffset||0,hh=hero.offsetHeight;lastAct=performance.now();
+    if(M.has&&M.mouse)paintTo(M.x+x,M.y+y);                       // the page moving under a still pointer is a stroke too
+    if(y>hh*.6)away=true;
+    else if(away&&y<60){away=false;arrive();}
+  },{passive:true});
+
+  // ---- dust in the hero, drops in flight over the page ----
+  var P=[],W=0,H=0,dpr=1,fxDirty=false;
+  function size(){
+    var r=hero.getBoundingClientRect();dpr=Math.min(2,devicePixelRatio||1);
+    W=r.width;H=r.height;cv.width=W*dpr;cv.height=H*dpr;
+    var n=Math.min(200,Math.round(W*H/7000));P=[];
+    for(var i=0;i<n;i++)P.push({x:Math.random()*W,y:Math.random()*H,r:.5+Math.random()*1.5,vx:(Math.random()-.5)*.18,vy:-.05-Math.random()*.16,p:Math.random()*6.28});
+    var fd=Math.min(1.5,devicePixelRatio||1);fxc.width=Math.round(innerWidth*fd);fxc.height=Math.round(innerHeight*fd);fx.setTransform(fd,0,0,fd,0,0);
+    sizePaint();
+  }
+  size();addEventListener('resize',size);
+
+  function frame(now){
+    if(G.ready)stepCloud(now);
+    if((tick++&31)===0)sizePaint();
+    if(rew)stepRewind();else{stepPaint();if(log.length&&now-lastAct>IDLE)startRewind();}
+    if(fly.length||fxDirty){fx.clearRect(0,0,innerWidth,innerHeight);fxDirty=fly.length>0;
+      var sx=window.pageXOffset||0,sy=window.pageYOffset||0;
+      for(var k=0;k<fly.length;k++){var q=fly[k];fx.fillStyle=css(q.c,1,1);fx.beginPath();fx.arc(q.x-sx,q.y-sy,q.r,0,6.283);fx.fill();}}
+    var hr=hero.getBoundingClientRect();
+    if(hr.bottom>0){
+      var pr=photo.getBoundingClientRect();
+      if(G.ready&&G.a>0)drawCloud(now,pr);
+      ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,H);
+      ctx.fillStyle='rgba('+ACC.join(',')+',.16)';
+      for(var i=0;i<P.length;i++){var p=P[i];
+        if(!reduce){p.x+=p.vx+Math.sin(now/1700+p.p)*.07;p.y+=p.vy;if(p.y<-4){p.y=H+4;p.x=Math.random()*W;}if(p.x<-4)p.x=W+4;if(p.x>W+4)p.x=-4;}
+        ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,6.283);ctx.fill();}
+    }
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
+</script>
+</Base>

@@ -1,0 +1,24 @@
+# Blog editor at adamendrodi.com/admin
+# Change adamendrodi below to your GitHub user name (check-setup.bat can do it for you).
+backend:
+  name: github
+  repo: adamendrodi/adamendrodi-site
+  branch: main
+
+media_folder: public/images/blog
+public_folder: /images/blog
+
+collections:
+  - name: blog
+    label: Journal
+    label_singular: Post
+    folder: src/content/blog
+    create: true
+    slug: "{{slug}}"
+    fields:
+      - { label: Title, name: title, widget: string }
+      - { label: Date, name: date, widget: datetime, time_format: false, date_format: "YYYY-MM-DD", format: "YYYY-MM-DD" }
+      - { label: "Summary (shown in Google and on the Journal list)", name: description, widget: text }
+      - { label: Cover image, name: cover, widget: image, required: false }
+      - { label: "Hidden (draft)", name: draft, widget: boolean, default: false }
+      - { label: Text, name: body, widget: markdown }

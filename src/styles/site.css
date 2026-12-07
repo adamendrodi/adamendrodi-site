@@ -1,0 +1,127 @@
+/* Layout idea: a black stage. The photograph on the right is built from scan points, then becomes
+   wet paint the visitor can smear. Content left-aligned. */
+:root{
+  color-scheme:dark;
+  --stage:#000;            /* unlit stage */
+  --flat:#0d0f13;          /* painted flat, panels */
+  --rule:#23262d;          /* truss lines */
+  --unlit:#25272d;         /* type with no light on it */
+  --text:#e9e6df;          /* lit type */
+  --dim:#9a9ca3;           /* secondary type */
+  --lamp:255 190 120;      /* accent, the tungsten of the bulb */
+  --pa:1; --ca:0; --scan:0; --laser:0;
+  --display:"Anybody","Arial Black","Helvetica Neue",sans-serif;
+  --body:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--stage);color:var(--text);font:400 17px/1.6 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:rgb(var(--lamp));text-underline-offset:.2em}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid rgb(var(--lamp));outline-offset:3px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(18px,4vw,48px)}
+
+
+header{position:absolute;top:0;left:0;right:0;z-index:20}
+header nav a{text-shadow:0 1px 8px #000}
+header .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-top:16px;padding-bottom:16px;flex-wrap:wrap}
+.mark{color:var(--text);display:block;line-height:0}
+nav{display:flex;gap:clamp(14px,2.4vw,30px);flex-wrap:wrap}
+nav a{color:var(--dim);text-decoration:none;font-size:15px}
+nav a:hover{color:var(--text)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;min-height:min(92vh,860px);min-height:min(92svh,860px);display:flex;align-items:flex-end;background:var(--stage)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+.hero .wrap{position:relative;width:100%;padding-top:120px;padding-bottom:clamp(28px,5vw,56px);
+  display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:end}
+.namebox{width:max-content;max-width:100%;z-index:4}
+.left{position:relative;z-index:4;display:grid;gap:24px;max-width:500px}
+.photo{position:absolute;top:0;right:0;width:min(64%,980px);aspect-ratio:3/2;z-index:1;-webkit-mask-image:linear-gradient(90deg,transparent,#000 30%);mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.photo div{position:absolute;inset:0}
+.photo .base{background:url(/hero.jpg) 52% 50%/cover no-repeat}
+.photo .base{opacity:var(--pa)}
+#dip{inset:70% 8% 0 8%;z-index:5;touch-action:none;pointer-events:none}
+.hero.wet #dip{pointer-events:auto}
+#paint{position:absolute;top:0;left:0;width:100%;height:0;z-index:2;pointer-events:none;overflow:hidden}
+#paint canvas{position:absolute;left:0;width:100%}
+#fx{position:fixed;inset:0;width:100%;height:100%;z-index:6;pointer-events:none}
+section .wrap,footer .wrap{position:relative;z-index:3;text-shadow:0 1px 3px rgb(0 0 0/.8),0 0 14px rgb(0 0 0/.55)}
+#cloud{z-index:2;opacity:var(--ca)}
+.photo .laser{inset:0 auto 0 calc(var(--scan)*100%);width:2px;z-index:3;background:rgb(var(--lamp));box-shadow:0 0 22px 5px rgb(var(--lamp)/.75);opacity:var(--laser)}
+.hero::before,.hero::after{content:"";position:absolute;left:0;right:0;height:0;background:#000;z-index:6;animation:bars 1.6s cubic-bezier(.7,0,.2,1) both}
+.hero::before{top:0}.hero::after{bottom:0}
+@keyframes bars{from{height:15%}to{height:0}}
+.mark img{display:block;animation:strike 1.5s linear both}
+@keyframes strike{0%{opacity:.12}9%{opacity:1}13%{opacity:.15}22%{opacity:1}27%{opacity:.3}38%,100%{opacity:1}}
+.namebox{position:relative}
+.name{white-space:nowrap}
+.name{font:850 clamp(40px,7vw,112px)/.92 var(--display);font-stretch:130%;letter-spacing:-.01em;text-transform:uppercase;margin:0}
+.name{position:relative;color:var(--text);text-shadow:0 2px 16px rgb(0 0 0/.6)}
+.role{text-shadow:0 1px 10px rgb(0 0 0/.8)}
+.role{margin:0;max-width:34ch;font-size:clamp(18px,1.7vw,22px);line-height:1.4;color:var(--text)}
+.role span{color:var(--dim);display:block;font-size:16px;margin-top:8px}
+.hero.scan{background-image:linear-gradient(rgb(var(--lamp)/.09) 1px,transparent 1px),linear-gradient(90deg,rgb(var(--lamp)/.09) 1px,transparent 1px);background-size:44px 44px;background-color:var(--stage)}
+.hero.scan .name{color:transparent;-webkit-text-stroke:1.2px rgb(var(--lamp))}
+
+
+/* sections */
+section{border-top:1px solid var(--rule);background:var(--flat)}
+section .wrap{padding-top:clamp(56px,8vw,112px);padding-bottom:clamp(56px,8vw,112px)}
+h2.h{font:800 clamp(34px,4.6vw,64px)/.95 var(--display);font-stretch:125%;text-transform:uppercase;margin:0 0 clamp(24px,4vw,48px);text-wrap:balance}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(24px,5vw,80px)}
+.two p{margin:0 0 1em;max-width:62ch}
+.lede{font-size:clamp(20px,2vw,26px);line-height:1.35}
+.facts{list-style:none;margin:26px 0 0;padding:0;border-top:1px solid var(--rule)}
+.facts li{display:grid;grid-template-columns:130px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+.facts b{font-weight:500;color:var(--dim)}
+
+.cards{list-style:none;margin:0;padding:0;display:grid;gap:clamp(18px,2.4vw,32px);grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{display:grid;gap:12px;align-content:start}
+.still{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;border-radius:3px;background:#000;box-shadow:0 0 0 1px var(--rule)}
+.card .t{font:700 clamp(18px,1.6vw,22px)/1.15 var(--display);font-stretch:112%;text-transform:uppercase}
+.card .n{color:var(--dim);font-size:15px;margin-top:-6px}
+.more{margin-top:32px}
+
+
+h3{font:600 15px/1.2 var(--body);letter-spacing:.02em;color:rgb(var(--lamp));margin:0 0 16px}
+
+.posts{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+.posts li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;padding:22px 0;border-bottom:1px solid var(--rule);align-items:baseline}
+.posts a{font-size:clamp(20px,2.2vw,28px);line-height:1.25;text-decoration:none;color:var(--text)}
+.posts a:hover{color:rgb(var(--lamp))}
+.posts small{color:var(--dim);font-size:14px}
+.posts p{margin:6px 0 0;color:var(--dim);max-width:62ch;font-size:16px}
+
+.mail{font:800 clamp(24px,4.6vw,68px)/1.05 var(--display);font-stretch:120%;text-transform:uppercase;text-decoration:none;overflow-wrap:anywhere;display:inline-block}
+.links{display:flex;flex-wrap:wrap;gap:10px 28px;margin-top:28px;list-style:none;padding:0}
+footer{background:#000;border-top:1px solid var(--rule);color:var(--dim);font-size:14px}
+footer .wrap{padding-top:22px;padding-bottom:22px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+h1,h2,.card .t,.mail{font-variant-numeric:lining-nums}
+@media (max-width:860px){
+  .hero{min-height:0}
+  .hero{flex-direction:column;align-items:stretch}
+  header{position:static;background:var(--stage)}
+  header .wrap{padding-top:10px;padding-bottom:10px}
+  .mark img{width:24px;height:39px}
+  .photo{position:relative;width:auto;aspect-ratio:3/2;margin-top:0;-webkit-mask-image:none;mask-image:none}
+  .hero .wrap{padding-top:28px}
+  .chs{grid-template-columns:1fr}
+  .two{grid-template-columns:1fr}
+  .cards{grid-template-columns:1fr 1fr}
+  .posts li{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hero::before,.hero::after,.mark img{animation:none}}
+
+/* blog pages */
+body.page header{position:static;border-bottom:1px solid var(--rule)}
+.article{max-width:720px}
+.article .meta{color:var(--dim);font-size:15px;margin:0 0 28px}
+.article h1{font:800 clamp(34px,5vw,60px)/1 var(--display);font-stretch:120%;text-transform:uppercase;margin:0 0 14px;text-wrap:balance}
+.prose{font-size:18px;line-height:1.7}
+.prose h2,.prose h3{font:700 clamp(22px,2.6vw,30px)/1.15 var(--display);font-stretch:112%;text-transform:uppercase;margin:1.8em 0 .6em}
+.prose img,.article .cover{max-width:100%;height:auto;border-radius:3px}
+.prose a{color:rgb(var(--lamp))}
+.prose blockquote{margin:1.4em 0;padding-left:18px;border-left:2px solid rgb(var(--lamp));color:var(--dim)}
+.prose pre{overflow-x:auto;background:#000;padding:16px;border-radius:4px}
+.back{display:inline-block;margin-top:40px}
